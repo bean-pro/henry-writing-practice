@@ -1,0 +1,828 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky: #FFF8ED;
+    --cloud: #FFFDF8;
+    --sun: #FFB800;
+    --sun-soft: #FFE08A;
+    --leaf: #5CC97A;
+    --leaf-soft: #D4F7DE;
+    --sky-blue: #5BB8F5;
+    --sky-soft: #D9EFFF;
+    --rose: #FF7BAC;
+    --rose-soft: #FFE0ED;
+    --lavender: #A77BF5;
+    --lav-soft: #EDE2FF;
+    --grass: #3DAD60;
+    --peach: #FF9160;
+    --peach-soft: #FFE5D9;
+    --ink: #3A2E2E;
+    --ink-light: #7A6A6A;
+    --border: rgba(58,46,46,0.12);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sky);
+    min-height: 100vh;
+    color: var(--ink);
+  }
+
+  .app-shell {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+    position: relative;
+  }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .app-logo {
+    font-family: 'Baloo 2', cursive;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--sun);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+  }
+
+  /* ===== WELCOME BAR (logged in) ===== */
+  .welcome-bar {
+    background: linear-gradient(135deg, #fff9f0 0%, #fff0fb 100%);
+    border: 1.5px solid var(--sun-soft);
+    border-radius: 16px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    animation: slideDown 0.4s ease;
+  }
+
+  .welcome-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-avatar {
+    width: 40px; height: 40px;
+    background: var(--sun);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+    font-family: 'Baloo 2', cursive;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(255,184,0,0.35);
+  }
+
+  .welcome-text {
+    font-size: 14px;
+    color: var(--ink-light);
+    line-height: 1.3;
+  }
+
+  .welcome-name {
+    font-family: 'Baloo 2', cursive;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stat-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .stat-pill.sticker { border-color: var(--sun-soft); color: #A07800; }
+  .stat-pill.badge { border-color: var(--lav-soft); color: #6040B0; }
+  .stat-pill.lesson { border-color: var(--leaf-soft); color: #1E7A3A; }
+
+  .btn-logout {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .btn-logout:hover {
+    border-color: var(--rose);
+    color: var(--rose);
+    background: var(--rose-soft);
+  }
+
+  /* ===== AUTH MODAL OVERLAY ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(58, 46, 46, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .modal-box {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 28px 24px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 16px 48px rgba(58,46,46,0.18);
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-deco {
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 100px; height: 100px;
+    background: var(--sun-soft);
+    border-radius: 50%;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .modal-deco-2 {
+    position: absolute;
+    bottom: -30px; left: -15px;
+    width: 80px; height: 80px;
+    background: var(--leaf-soft);
+    border-radius: 50%;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .modal-mascot {
+    text-align: center;
+    font-size: 48px;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .modal-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .modal-subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+  }
+
+  /* Tabs */
+  .tab-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: #F5F0E8;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    padding: 9px 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.22s;
+  }
+
+  .tab-btn.active {
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-light);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #E8E0D4;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: #FDFAF6;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-input:focus {
+    border-color: var(--sun);
+    box-shadow: 0 0 0 3px rgba(255,184,0,0.18);
+    background: white;
+  }
+
+  .form-input.error-field {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(255,123,172,0.15);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--sun);
+    border: none;
+    border-radius: 14px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 3px 0 rgba(180,130,0,0.4);
+    margin-top: 6px;
+    letter-spacing: 0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .btn-primary:hover {
+    background: #F0AC00;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 rgba(180,130,0,0.4);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(180,130,0,0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .toast {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    animation: slideDown 0.3s ease;
+  }
+
+  .toast.error { background: var(--rose-soft); color: #B03060; }
+  .toast.success { background: var(--leaf-soft); color: #1A6B35; }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content { animation: fadeIn 0.4s ease; }
+
+  .section-label {
+    font-family: 'Baloo 2', cursive;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guest-notice {
+    background: var(--lav-soft);
+    border: 1.5px dashed var(--lavender);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .guest-notice:hover { background: #E0D5FF; }
+
+  .guest-notice-icon { font-size: 28px; flex-shrink: 0; }
+
+  .guest-notice-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #5030A0;
+    line-height: 1.45;
+  }
+
+  /* Lesson cards */
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .lesson-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.22s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lesson-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    transition: background 0.2s;
+  }
+
+  .lesson-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(58,46,46,0.1); }
+  .lesson-card.done { border-color: var(--leaf-soft); }
+  .lesson-card.locked { opacity: 0.55; cursor: default; }
+  .lesson-card.locked:hover { transform: none; box-shadow: none; }
+
+  .lesson-emoji { font-size: 32px; margin-bottom: 8px; display: block; }
+
+  .lesson-name {
+    font-family: 'Baloo 2', cursive;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .lesson-desc {
+    font-size: 12px;
+    color: var(--ink-light);
+    line-height: 1.4;
+  }
+
+  .lesson-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+
+  .lesson-badge.done { background: var(--leaf-soft); }
+  .lesson-badge.lock { background: #F0EAE0; }
+
+  /* Feature row */
+  .feature-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .feature-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .feature-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(58,46,46,0.09); }
+  .feature-card .f-icon { font-size: 26px; margin-bottom: 6px; }
+  .feature-card .f-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .feature-card.locked-feat { opacity: 0.5; }
+
+  /* Progress bar */
+  .progress-section {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+
+  .progress-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-track {
+    height: 10px;
+    background: #F0EAE0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--leaf) 0%, var(--sun) 100%);
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+  .floating { animation: bounce 2s ease-in-out infinite; }
+
+  .divider {
+    border: none;
+    border-top: 1.5px solid #F0EAE0;
+    margin: 18px 0;
+  }
+</style>
+
+<div class="app-shell">
+
+  <!-- MODAL OVERLAY -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div class="modal-deco"></div>
+      <div class="modal-deco-2"></div>
+
+      <div class="modal-mascot floating" id="mascotEmoji">📖</div>
+      <div class="modal-title" id="modalTitle">Vương quốc Đọc Sách</div>
+      <div class="modal-subtitle" id="modalSubtitle">Đăng nhập để nhận sticker & danh hiệu nhé! ✨</div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Đăng nhập</button>
+        <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Đăng ký</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Tên đăng nhập</label>
+          <input class="form-input" type="text" id="loginUser" placeholder="Nhập tên đăng nhập..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu</label>
+          <input class="form-input" type="password" id="loginPass" placeholder="Nhập mật khẩu..." />
+        </div>
+        <button class="btn-primary" onclick="doLogin()">🔑 Vào vương quốc!</button>
+        <div id="loginMsg"></div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Tên của bé</label>
+          <input class="form-input" type="text" id="regName" placeholder="Ví dụ: Bé Bông, Bé Mèo..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tên đăng nhập</label>
+          <input class="form-input" type="text" id="regUser" placeholder="Không dấu, không khoảng trắng..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu</label>
+          <input class="form-input" type="password" id="regPass" placeholder="Tối thiểu 4 ký tự..." />
+        </div>
+        <button class="btn-primary" onclick="doRegister()">🌟 Tạo tài khoản!</button>
+        <div id="registerMsg"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:14px;">
+        <span style="font-size:12px; color:var(--ink-light); cursor:pointer; text-decoration:underline; text-decoration-style:dotted;" onclick="guestMode()">Đọc thử 1 bài không cần đăng nhập →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP HEADER -->
+  <div class="app-header">
+    <div class="app-logo">
+      <div class="logo-icon">📚</div>
+      Đọc Cùng Bé
+    </div>
+    <div id="headerAuthArea"></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+    <!-- filled by JS -->
+  </div>
+
+</div>
+
+<script>
+const STORE_KEY = 'kiddo_reading_app_v1';
+
+async function loadStore() {
+  try {
+    const r = await window.storage.get(STORE_KEY);
+    return r ? JSON.parse(r.value) : { accounts: {}, session: null };
+  } catch(e) {
+    return { accounts: {}, session: null };
+  }
+}
+
+async function saveStore(data) {
+  try {
+    await window.storage.set(STORE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+let store = { accounts: {}, session: null };
+let isGuest = false;
+
+const LESSONS = [
+  { id: 'l1', emoji: '🐱', name: 'Mèo và Chuột', desc: 'Câu chuyện về tình bạn', free: true },
+  { id: 'l2', emoji: '🌸', name: 'Vườn Hoa Kỳ Diệu', desc: 'Khám phá thiên nhiên', free: false },
+  { id: 'l3', emoji: '🐉', name: 'Rồng Con Dũng Cảm', desc: 'Phiêu lưu đến núi lửa', free: false },
+  { id: 'l4', emoji: '🌊', name: 'Đại Dương Xanh', desc: 'Dưới lòng đại dương', free: false },
+  { id: 'l5', emoji: '⭐', name: 'Ngôi Sao Nhỏ', desc: 'Bay lên bầu trời đêm', free: false },
+  { id: 'l6', emoji: '🦋', name: 'Bướm Xinh Bay', desc: 'Hành trình biến hóa', free: false },
+];
+
+const FEATURES = [
+  { icon: '🎙️', name: 'Đổi giọng đọc', needAuth: true },
+  { icon: '🖼️', name: 'Thêm hình ảnh', needAuth: true },
+  { icon: '🌟', name: 'Kho sticker', needAuth: true },
+];
+
+const BADGES = [
+  { min: 0,  label: '🌱 Mầm Xanh' },
+  { min: 3,  label: '📖 Người Đọc' },
+  { min: 8,  label: '⭐ Ngôi Sao' },
+  { min: 15, label: '👑 Hiệp Sĩ' },
+  { min: 25, label: '🏆 Huyền Thoại' },
+];
+
+function getBadge(stickers) {
+  let b = BADGES[0];
+  for (const bd of BADGES) { if (stickers >= bd.min) b = bd; }
+  return b.label;
+}
+
+function msg(id, txt, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = txt ? `<div class="toast ${type}">${txt}</div>` : '';
+}
+
+function clearInputs(...ids) { ids.forEach(id => { const el = document.getElementById(id); if(el) { el.value = ''; el.classList.remove('error-field'); } }); }
+function markError(id) { const el = document.getElementById(id); if(el) el.classList.add('error-field'); }
+
+function switchTab(tab) {
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('loginMsg').innerHTML = '';
+  document.getElementById('registerMsg').innerHTML = '';
+  if (tab === 'login') {
+    document.getElementById('mascotEmoji').textContent = '🔑';
+    document.getElementById('modalTitle').textContent = 'Chào mừng trở lại!';
+    document.getElementById('modalSubtitle').textContent = 'Đăng nhập để tiếp tục hành trình nhé! 🌟';
+  } else {
+    document.getElementById('mascotEmoji').textContent = '✨';
+    document.getElementById('modalTitle').textContent = 'Tạo tài khoản mới!';
+    document.getElementById('modalSubtitle').textContent = 'Phụ huynh lập tài khoản cho bé nhé! 💖';
+  }
+}
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (!u) { markError('loginUser'); msg('loginMsg','Bé ơi, nhập tên đăng nhập nhé! 🙈','error'); return; }
+  if (!p) { markError('loginPass'); msg('loginMsg','Nhập mật khẩu nữa nha bé! 🔐','error'); return; }
+  if (!store.accounts[u]) { markError('loginUser'); msg('loginMsg','Không tìm thấy tài khoản này. Thử lại nhé! 😅','error'); return; }
+  if (store.accounts[u].password !== p) { markError('loginPass'); msg('loginMsg','Mật khẩu chưa đúng rồi bé ơi! 🙊','error'); return; }
+  store.session = u;
+  isGuest = false;
+  await saveStore(store);
+  msg('loginMsg','Đăng nhập thành công! 🎉','success');
+  setTimeout(() => { document.getElementById('authModal').style.display = 'none'; renderApp(); }, 800);
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const u = document.getElementById('regUser').value.trim();
+  const p = document.getElementById('regPass').value;
+  if (!name) { markError('regName'); msg('registerMsg','Nhập tên của bé nhé! 🌸','error'); return; }
+  if (!u || u.includes(' ')) { markError('regUser'); msg('registerMsg','Tên đăng nhập không được có khoảng trắng! 💬','error'); return; }
+  if (p.length < 4) { markError('regPass'); msg('registerMsg','Mật khẩu cần ít nhất 4 ký tự nhé! 🔒','error'); return; }
+  if (store.accounts[u]) { markError('regUser'); msg('registerMsg','Tên đăng nhập này đã có rồi! Chọn tên khác nhé 🦄','error'); return; }
+  store.accounts[u] = { name, password: p, stickers: 0, completed: [], createdAt: Date.now() };
+  store.session = u;
+  isGuest = false;
+  await saveStore(store);
+  msg('registerMsg',`Chào mừng ${name} gia nhập Vương Quốc! 🎊`,'success');
+  setTimeout(() => { document.getElementById('authModal').style.display = 'none'; renderApp(); }, 1000);
+}
+
+function guestMode() {
+  isGuest = true;
+  document.getElementById('authModal').style.display = 'none';
+  renderApp();
+}
+
+async function doLogout() {
+  store.session = null;
+  await saveStore(store);
+  isGuest = false;
+  document.getElementById('authModal').style.display = 'flex';
+  switchTab('login');
+  clearInputs('loginUser','loginPass','regName','regUser','regPass');
+  document.getElementById('mascotEmoji').textContent = '📖';
+  document.getElementById('modalTitle').textContent = 'Vương quốc Đọc Sách';
+  document.getElementById('modalSubtitle').textContent = 'Đăng nhập để nhận sticker & danh hiệu nhé! ✨';
+  renderApp();
+}
+
+function showLockedToast() {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#EDE2FF;border:2px solid #A77BF5;border-radius:16px;padding:14px 22px;font-family:Nunito,sans-serif;font-size:14px;font-weight:700;color:#5030A0;z-index:999;text-align:center;box-shadow:0 8px 24px rgba(100,60,200,0.2);max-width:320px;animation:slideDown 0.3s ease';
+  el.textContent = 'Bé ơi, hãy đăng nhập để nhận sticker và danh hiệu siêu cute nhé! ✨';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+async function completeLesson(id) {
+  if (!store.session) { showLockedToast(); return; }
+  const acc = store.accounts[store.session];
+  if (acc.completed.includes(id)) return;
+  acc.completed.push(id);
+  acc.stickers += 2;
+  await saveStore(store);
+  renderApp();
+}
+
+function renderApp() {
+  const header = document.getElementById('headerAuthArea');
+  const main = document.getElementById('mainContent');
+
+  if (store.session && !isGuest) {
+    const acc = store.accounts[store.session];
+    const badge = getBadge(acc.stickers);
+    const initials = acc.name.slice(0,2).toUpperCase();
+    const pct = Math.min(100, Math.round((acc.completed.length / LESSONS.length) * 100));
+
+    header.innerHTML = `
+      <div class="welcome-bar">
+        <div class="welcome-left">
+          <div class="user-avatar">${initials}</div>
+          <div>
+            <div class="welcome-text">Chào mừng Hiệp sĩ</div>
+            <div class="welcome-name">${acc.name} đã trở lại! 👑</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="stat-pills">
+            <span class="stat-pill sticker">⭐ ${acc.stickers} sticker</span>
+            <span class="stat-pill badge">${badge}</span>
+            <span class="stat-pill lesson">📖 ${acc.completed.length}/${LESSONS.length} bài</span>
+          </div>
+          <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout" aria-hidden="true"></i> Đăng xuất</button>
+        </div>
+      </div>`;
+
+    main.innerHTML = `
+      <div class="progress-section" style="margin-bottom:16px">
+        <div class="progress-row">
+          <span style="font-size:13px;font-weight:700;color:var(--ink)">Tiến độ học tập</span>
+          <span style="font-size:13px;font-weight:700;color:var(--grass)">${pct}%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+
+      <div class="section-label">📚 Bài học hôm nay</div>
+      <div class="lessons-grid">
+        ${LESSONS.map(l => {
+          const done = acc.completed.includes(l.id);
+          return `<div class="lesson-card ${done?'done':''}" onclick="completeLesson('${l.id}')">
+            <div class="lesson-badge ${done?'done':''}">
+              ${done ? '✅' : ''}
+            </div>
+            <span class="lesson-emoji">${l.emoji}</span>
+            <div class="lesson-name">${l.name}</div>
+            <div class="lesson-desc">${l.desc}</div>
+            ${done ? '<div style="margin-top:6px;font-size:11px;font-weight:700;color:var(--grass)">Hoàn thành ⭐+2</div>' : '<div style="margin-top:6px;font-size:11px;color:var(--ink-light)">Nhấn để đọc</div>'}
+          </div>`;
+        }).join('')}
+      </div>
+
+      <hr class="divider"/>
+      <div class="section-label">🎮 Tính năng</div>
+      <div class="feature-row">
+        ${FEATURES.map(f => `<div class="feature-card" onclick="">
+          <div class="f-icon">${f.icon}</div>
+          <div class="f-name">${f.name}</div>
+        </div>`).join('')}
+      </div>`;
+
+  } else {
+    header.innerHTML = `<button class="btn-primary" style="width:auto;padding:9px 18px;font-size:14px;" onclick="document.getElementById('authModal').style.display='flex'">🔑 Đăng nhập</button>`;
+
+    main.innerHTML = `
+      <div class="guest-notice" onclick="document.getElementById('authModal').style.display='flex';switchTab('register')">
+        <div class="guest-notice-icon">🔔</div>
+        <div class="guest-notice-text">Bé ơi, hãy đăng nhập để nhận sticker và danh hiệu siêu cute nhé! ✨<br><span style="font-size:12px;font-weight:400;opacity:0.8">Nhấn đây để tạo tài khoản miễn phí →</span></div>
+      </div>
+
+      <div class="section-label">📚 Bài học</div>
+      <div class="lessons-grid">
+        ${LESSONS.map((l, i) => {
+          const free = i === 0;
+          return `<div class="lesson-card ${free?'':'locked'}" onclick="${free?"alert('🐱 Đang đọc bài thử: '+'" + l.name + "'... Đăng nhập để lưu tiến độ nhé!')":"showLockedToast()"}">
+            <div class="lesson-badge ${free?'':'lock'}">
+              ${free ? '' : '🔒'}
+            </div>
+            <span class="lesson-emoji">${l.emoji}</span>
+            <div class="lesson-name">${l.name}</div>
+            <div class="lesson-desc">${l.desc}</div>
+            <div style="margin-top:6px;font-size:11px;color:${free?'var(--sky-blue)':'var(--ink-light)'};">${free?'Đọc thử miễn phí':'Cần đăng nhập 🔒'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <hr class="divider"/>
+      <div class="section-label">🎮 Tính năng</div>
+      <div class="feature-row">
+        ${FEATURES.map(f => `<div class="feature-card locked-feat" onclick="showLockedToast()">
+          <div class="f-icon">${f.icon}</div>
+          <div class="f-name">${f.name}</div>
+          <div style="font-size:10px;color:var(--ink-light);margin-top:3px;">🔒 Đăng nhập</div>
+        </div>`).join('')}
+      </div>`;
+  }
+}
+
+(async () => {
+  store = await loadStore();
+  if (store.session && store.accounts[store.session]) {
+    document.getElementById('authModal').style.display = 'none';
+  }
+  renderApp();
+})();
+</script>
